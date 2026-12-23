@@ -1,0 +1,60 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+storybook-static
+.tmp/
+release
+*.local
+
+# Generated local app and agent data
+ata_dir/
+marble-output/
+.claude/worktrees/
+output/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+build/windows/
+resources/bin/
+resources/toolchain/bin/*
+!resources/toolchain/bin/.gitkeep
+tools/codex-claude-proxy/codex-claude-proxy
+tools/codex-claude-proxy/codex-claude-proxy.exe
+
+# Sentry Config File
+.env.sentry-build-plugin
+.gstack/
+
+# Task output files (generated locally, not tracked)
+outputs/
+
+# Local credentials and development data
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.p8
+*.key
+.marbleos/
+.claude/
+.atuin/
+.playwright-mcp/
+supabase-secret-key.txt
