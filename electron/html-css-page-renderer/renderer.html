@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF Pixel Studio Renderer</title>
+    <script>
+      window.PagedConfig = { auto: false };
+    </script>
+    <script src="./vendor/paged.polyfill.min.js"></script>
+    <style data-pagedjs-ignore>
+      :root {
+        --tool-page-width: 1600px;
+        --tool-page-height: 900px;
+        --tool-scale: 0.44;
+        color-scheme: light;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #deded7;
+      }
+
+      body {
+        overflow: auto;
+      }
+
+      #source {
+        display: none;
+      }
+
+      #preview {
+        min-height: 100vh;
+        padding: 28px;
+      }
+
+      .pagedjs_pages {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+        width: max-content;
+        min-width: 100%;
+        margin: 0 auto;
+        zoom: var(--tool-scale);
+      }
+
+      .pagedjs_page {
+        background: white;
+        box-shadow: 0 14px 48px rgba(20, 24, 30, 0.18), 0 0 0 1px rgba(20, 24, 30, 0.08);
+        overflow: hidden;
+      }
+
+      .deck-page {
+        position: relative;
+        width: var(--tool-page-width);
+        height: var(--tool-page-height);
+      }
+
+      .deck-page > .deck-page-inner {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .viewport-page {
+        position: relative;
+        width: var(--tool-page-width);
+        min-height: var(--tool-page-height);
+      }
+
+      .viewport-page > .viewport-page-inner {
+        width: 100%;
+        min-height: var(--tool-page-height);
+        overflow: visible;
+      }
+
+      .pagedjs_page[data-selected="true"] {
+        outline: 4px solid #227766;
+        outline-offset: 6px;
+      }
+
+      html[data-exporting="true"] #preview {
+        padding: 0;
+      }
+
+      html[data-exporting="true"] .pagedjs_pages {
+        gap: 0;
+        min-width: 0;
+        zoom: 1;
+      }
+
+      html[data-exporting="true"] .pagedjs_page {
+        box-shadow: none;
+        outline: none;
+      }
+
+      @media print {
+        html,
+        body {
+          width: var(--tool-page-width);
+          background: white;
+        }
+
+        #preview {
+          padding: 0;
+        }
+
+        .pagedjs_pages {
+          display: block;
+          width: var(--tool-page-width);
+          min-width: 0;
+          margin: 0;
+          zoom: 1;
+        }
+
+        .pagedjs_page {
+          box-shadow: none;
+          break-after: page;
+          page-break-after: always;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="preview" aria-label="Rendered pages"></main>
+
+    <script>
+      const rendererState = {
+        latestRenderId: 0,
+        html: '',
+        css: '',
+        cssHref: '',
+        baseHref: '',
+        width: 1600,
+        height: 900,
+        mode: 'paged',
+        pageCount: 0
+      };
+
+      window.addEventListener('error', (event) => {
+        postError(rendererState.latestRenderId, event.error?.stack || event.message || 'Unknown renderer error');
+      });
+
+      window.addEventListener('unhandledrejection', (event) => {
+        postError(rendererState.latestRenderId, event.reason?.stack || event.reason?.message || String(event.reason));
+      });
+
+      window.addEventListener('message', (event) => {
+        if (!isTrustedRendererMessage(event)) return;
+        if (event.data?.type === 'pixel-studio-render') {
+          renderPages(event.data).catch((error) => {
+            postError(event.data.renderId, error?.stack || error?.message || String(error));
+          });
+        }
+        if (event.data?.type === 'pixel-studio-zoom') {
+          document.documentElement.style.setProperty('--tool-scale', String(event.data.zoom / 100));
+        }
+        if (event.data?.type === 'pixel-studio-select-page') {
+          selectPage(event.data.page);
+        }
+      });
+
+      window.PixelStudioAgent = {
+        getState,
+        getPagesInfo,
+        load(input) {
+          const payload = normalizeAgentInput(input);
+          return renderPages(payload);
+        },
+        render() {
+          return renderPages({
+            html: rendererState.html,
+            css: rendererState.css,
+            cssHref: rendererState.cssHref,
+            baseHref: rendererState.baseHref,
+            width: rendererState.width,
+            height: rendererState.height,
+            mode: rendererState.mode,
+            renderId: rendererState.latestRenderId + 1,
+            zoom: 100
+          });
+        },
+        waitForExportReady
+      };
+
+      postToParent({ type: 'pixel-studio-renderer-ready' });
+
+      function isTrustedRendererMessage(event) {
+        if (window.location.protocol === 'file:') {
+          return event.source === window.parent || event.source === window;
+        }
+        return event.origin === window.location.origin;
+      }
+
+      function postToParent(message) {
+        const targetOrigin = window.location.protocol === 'file:' ? '*' : window.location.origin;
+        window.parent.postMessage(message, targetOrigin);
+      }
+
+      function normalizeAgentInput(input = {}) {
+        const width = Math.max(1, Math.round(Number(input.width) || rendererState.width));
+        const height = Math.max(1, Math.round(Number(input.height) || rendererState.height));
+        const mode = normalizeRenderMode(input.mode);
+        const zoom = Math.max(1, Math.round(Number(input.zoom) || 100));
+
+        return {
+          html: typeof input.html === 'string' ? input.html : rendererState.html,
+          css: typeof input.css === 'string' ? input.css : rendererState.css,
+          cssHref: typeof input.cssHref === 'string' ? input.cssHref : rendererState.cssHref,
+          baseHref: typeof input.baseHref === 'string' ? input.baseHref : rendererState.baseHref,
+          width,
+          height,
+          mode,
+          renderId: rendererState.latestRenderId + 1,
+          zoom
+        };
+      }
+
+      function getState() {
+        return {
+          html: rendererState.html,
+          css: rendererState.css,
+          baseHref: rendererState.baseHref,
+          width: rendererState.width,
+          height: rendererState.height,
+          mode: rendererState.mode,
+          pageCount: rendererState.pageCount,
+          isRendering: false
+        };
+      }
+
+      function getPageElements() {
+        return Array.from(document.querySelectorAll('.pagedjs_page'));
+      }
+
+      function getPagesInfo() {
+        return getPageElements().map((page) => {
+          const rect = page.getBoundingClientRect();
+          return {
+            pageNumber: Number(page.dataset.pageNumber),
+            width: rendererState.width,
+            height: rendererState.height,
+            visualWidth: Math.round(rect.width),
+            visualHeight: Math.round(rect.height)
+          };
+        });
+      }
+
+      async function renderPages(payload) {
+        const { html, css, cssHref, baseHref, width, height, mode, renderId, zoom } = payload;
+        rendererState.latestRenderId = renderId;
+        clearPreviousRender();
+        const sourceDocument = parseRendererSource(html);
+        applySourceDocumentAttributes(sourceDocument);
+        setDocumentBaseHref(baseHref);
+        setPageVariables(width, height, zoom);
+        appendPageCss(width, height);
+        const stylesheetNodes = [
+          ...appendSourceDocumentHead(sourceDocument),
+          ...appendExtraCss({ css, cssHref })
+        ];
+        await waitForStylesheetNodes(stylesheetNodes);
+
+        const preview = document.querySelector('#preview');
+        const source = sourceDocument.bodyFragment.cloneNode(true);
+
+        if (mode === 'viewport') {
+          renderViewportPage(preview, source, width, height);
+        } else if (mode === 'deck') {
+          renderDeckPages(preview, source, width, height);
+        } else {
+          const content = document.createElement('section');
+          content.id = 'source';
+          content.append(source);
+          document.body.append(content);
+          const previewer = new window.Paged.Previewer();
+          await previewer.preview(content, undefined, preview);
+          content.remove();
+        }
+
+        if (rendererState.latestRenderId !== renderId) return null;
+
+        const pages = Array.from(document.querySelectorAll('.pagedjs_page'));
+        pages.forEach((page, index) => {
+          page.dataset.pageNumber = String(index + 1);
+          page.id = 'page-' + String(index + 1);
+          page.setAttribute('aria-label', 'Page ' + String(index + 1));
+        });
+        selectPage(1);
+        await waitForRenderedAssets(pages);
+        if (mode === 'viewport') {
+          updateViewportPageSize(pages[0], width, height);
+          await waitForAnimationFrames(2);
+        }
+        rendererState.html = html;
+        rendererState.css = css;
+        rendererState.cssHref = cssHref;
+        rendererState.baseHref = baseHref;
+        rendererState.width = width;
+        rendererState.height = height;
+        rendererState.mode = mode;
+        rendererState.pageCount = pages.length;
+        const result = {
+          type: 'pixel-studio-rendered',
+          renderId,
+          pages: pages.length,
+          width,
+          height,
+          mode,
+          pageSizes: getPagesInfo()
+        };
+        postToParent(result);
+        return result;
+      }
+
+      function clearPreviousRender() {
+        delete document.documentElement.dataset.exporting;
+        document.querySelector('#source')?.remove();
+        document.querySelector('#preview').replaceChildren();
+        document
+          .querySelectorAll([
+            '#page-css',
+            '#extra-css',
+            '#extra-css-link',
+            '[data-renderer-source-head]',
+            'style[data-pagedjs-inserted-styles]'
+          ].join(', '))
+          .forEach((node) => node.remove());
+        document.querySelector('base[data-renderer-base-href]')?.remove();
+        resetSourceDocumentAttributes();
+      }
+
+      function setDocumentBaseHref(baseHref) {
+        if (!baseHref) return;
+
+        const base = document.createElement('base');
+        base.dataset.rendererBaseHref = 'true';
+        base.setAttribute('href', baseHref);
+        document.head.prepend(base);
+      }
+
+      function setPageVariables(width, height, zoom) {
+        document.documentElement.style.setProperty('--tool-page-width', width + 'px');
+        document.documentElement.style.setProperty('--tool-page-height', height + 'px');
+        document.documentElement.style.setProperty('--tool-scale', String(zoom / 100));
+      }
+
+      function normalizeRenderMode(mode) {
+        return mode === 'deck' || mode === 'viewport' ? mode : 'paged';
+      }
+
+      function appendPageCss(width, height) {
+        const style = document.createElement('style');
+        style.id = 'page-css';
+        style.textContent = `@page { size: ${width}px ${height}px; margin: 0; }`;
+        document.head.append(style);
+      }
+
+      function appendExtraCss({ css, cssHref }) {
+        const nodes = [];
+
+        if (cssHref) {
+          const link = document.createElement('link');
+          link.id = 'extra-css-link';
+          link.rel = 'stylesheet';
+          link.href = cssHref;
+          document.head.append(link);
+          nodes.push(link);
+        }
+
+        if (!cssHref && css && css.trim()) {
+          const style = document.createElement('style');
+          style.id = 'extra-css';
+          style.textContent = css;
+          document.head.append(style);
+          nodes.push(style);
+        }
+
+        return nodes;
+      }
+
+      function parseRendererSource(html) {
+        const sourceText = typeof html === 'string' ? html : '';
+        const isDocument = /<!doctype\b|<html\b|<head\b|<body\b/i.test(sourceText);
+
+        if (!isDocument) {
+          const template = document.createElement('template');
+          template.innerHTML = sourceText;
+          return {
+            isDocument: false,
+            htmlAttributes: [],
+            bodyAttributes: [],
+            headNodes: [],
+            bodyFragment: template.content
+          };
+        }
+
+        const parsed = new DOMParser().parseFromString(sourceText, 'text/html');
+        const bodyFragment = document.createDocumentFragment();
+        Array.from(parsed.body.childNodes).forEach((node) => {
+          bodyFragment.append(document.importNode(node, true));
+        });
+
+        return {
+          isDocument: true,
+          htmlAttributes: readElementAttributes(parsed.documentElement),
+          bodyAttributes: readElementAttributes(parsed.body),
+          headNodes: Array.from(parsed.head.children).map((node) =>
+            document.importNode(node, true)
+          ),
+          bodyFragment
+        };
+      }
+
+      function readElementAttributes(element) {
+        return Array.from(element?.attributes || []).map((attribute) => ({
+          name: attribute.name,
+          value: attribute.value
+        }));
+      }
+
+      function applySourceDocumentAttributes(sourceDocument) {
+        applyElementAttributes(document.documentElement, sourceDocument.htmlAttributes, {
+          lang: 'en'
+        });
+        applyElementAttributes(document.body, sourceDocument.bodyAttributes);
+      }
+
+      function applyElementAttributes(target, attributes, defaults = {}) {
+        Array.from(target.attributes).forEach((attribute) => {
+          target.removeAttribute(attribute.name);
+        });
+        Object.entries(defaults).forEach(([name, value]) => {
+          target.setAttribute(name, value);
+        });
+        attributes.forEach(({ name, value }) => {
+          target.setAttribute(name, value);
+        });
+      }
+
+      function resetSourceDocumentAttributes() {
+        applyElementAttributes(document.documentElement, [], { lang: 'en' });
+        applyElementAttributes(document.body, []);
+      }
+
+      function appendSourceDocumentHead(sourceDocument) {
+        if (!sourceDocument.isDocument) return [];
+
+        return sourceDocument.headNodes
+          .filter((node) =>
+            node.nodeType === Node.ELEMENT_NODE && node.tagName?.toLowerCase() !== 'script'
+          )
+          .map((node) => {
+            node.dataset.rendererSourceHead = 'true';
+            document.head.append(node);
+            return node;
+          });
+      }
+
+      async function waitForStylesheetNodes(nodes) {
+        const links = nodes.filter((node) => {
+          if (node.tagName?.toLowerCase() !== 'link') return false;
+          return (node.getAttribute('rel') || '')
+            .toLowerCase()
+            .split(/\s+/)
+            .includes('stylesheet');
+        });
+
+        await Promise.all(links.map(waitForStylesheetLink));
+      }
+
+      function waitForStylesheetLink(link) {
+        try {
+          if (link.sheet) return Promise.resolve();
+        } catch (_error) {
+          return Promise.resolve();
+        }
+
+        return new Promise((resolve, reject) => {
+          link.addEventListener('load', resolve, { once: true });
+          link.addEventListener('error', () => {
+            reject(new Error('Stylesheet failed to load: ' + link.href));
+          }, { once: true });
+        });
+      }
+
+      function renderDeckPages(preview, sourceFragment, width, height) {
+        const pagesRoot = document.createElement('div');
+        pagesRoot.className = 'pagedjs_pages';
+        const sourceChildren = Array.from(sourceFragment.children);
+        const sectionLike = sourceChildren.filter((node) => {
+          const tag = node.tagName?.toLowerCase();
+          return tag === 'section' || node.classList?.contains('slide') || node.classList?.contains('page');
+        });
+        const pageSources = sectionLike.length > 0 ? sectionLike : [sourceFragment];
+
+        pageSources.forEach((sourceNode) => {
+          const page = document.createElement('section');
+          page.className = 'pagedjs_page deck-page';
+          page.style.width = width + 'px';
+          page.style.height = height + 'px';
+          const inner = document.createElement('div');
+          inner.className = 'deck-page-inner';
+          inner.append(sourceNode.cloneNode(true));
+          page.append(inner);
+          pagesRoot.append(page);
+        });
+        preview.append(pagesRoot);
+      }
+
+      function renderViewportPage(preview, sourceFragment, width, height) {
+        const pagesRoot = document.createElement('div');
+        pagesRoot.className = 'pagedjs_pages viewport-pages';
+        const page = document.createElement('section');
+        page.className = 'pagedjs_page viewport-page';
+        page.style.width = width + 'px';
+        page.style.minHeight = height + 'px';
+        const inner = document.createElement('div');
+        inner.className = 'viewport-page-inner';
+        inner.append(sourceFragment.cloneNode(true));
+        page.append(inner);
+        pagesRoot.append(page);
+        preview.append(pagesRoot);
+        updateViewportPageSize(page, width, height);
+      }
+
+      function updateViewportPageSize(page, width, minHeight) {
+        if (!page) return;
+
+        const inner = page.querySelector('.viewport-page-inner');
+        const innerRect = inner?.getBoundingClientRect();
+        const pageHeight = Math.max(
+          minHeight,
+          Math.ceil(inner?.scrollHeight || 0),
+          Math.ceil(innerRect?.height || 0)
+        );
+        page.style.width = width + 'px';
+        page.style.height = pageHeight + 'px';
+      }
+
+      function selectPage(pageNumber) {
+        document.querySelectorAll('.pagedjs_page').forEach((page) => {
+          page.dataset.selected = page.dataset.pageNumber === String(pageNumber);
+        });
+      }
+
+      async function waitForRenderedAssets(pages) {
+        await document.fonts?.ready;
+        const failedFonts = Array.from(document.fonts || []).filter((font) => font.status === 'error');
+        if (failedFonts.length > 0) {
+          throw new Error('Failed to load fonts: ' + failedFonts.map((font) => font.family).join(', '));
+        }
+
+        const images = pages.flatMap((page) => Array.from(page.querySelectorAll('img')));
+        await Promise.all(images.map(async (image) => {
+          if (image.decode) {
+            await image.decode();
+          } else if (!image.complete) {
+            await new Promise((resolve, reject) => {
+              image.addEventListener('load', resolve, { once: true });
+              image.addEventListener('error', reject, { once: true });
+            });
+          }
+
+          if (!image.naturalWidth) {
+            throw new Error('Image failed to load: ' + (image.currentSrc || image.src));
+          }
+        }));
+
+        await waitForAnimationFrames(2);
+      }
+
+      async function waitForExportReady() {
+        const pages = getPageElements();
+        if (pages.length === 0) {
+          throw new Error('No rendered pages are available for export');
+        }
+
+        document.documentElement.dataset.exporting = 'true';
+        document.documentElement.style.setProperty('--tool-scale', '1');
+        pages.forEach((page) => {
+          page.dataset.selected = 'false';
+        });
+        await waitForRenderedAssets(pages);
+        if (rendererState.mode === 'viewport') {
+          updateViewportPageSize(pages[0], rendererState.width, rendererState.height);
+          await waitForAnimationFrames(2);
+        }
+        return {
+          pages: pages.length,
+          width: rendererState.width,
+          height: rendererState.height,
+          mode: rendererState.mode,
+          pageSizes: getPagesInfo()
+        };
+      }
+
+      function waitForAnimationFrames(count) {
+        return new Promise((resolve) => {
+          const step = (remaining) => {
+            if (remaining <= 0) {
+              resolve();
+              return;
+            }
+            window.requestAnimationFrame(() => step(remaining - 1));
+          };
+          step(count);
+        });
+      }
+
+      function postError(renderId, message) {
+        postToParent({
+          type: 'pixel-studio-error',
+          renderId,
+          message
+        });
+      }
+    </script>
+  </body>
+</html>

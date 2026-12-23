@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Preview — Fitness Studio Reel Playbook</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: #f5f0e8;
+  color: #2a2a2a;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+.output-section {
+  background: #faf7f0;
+  border: 1.5px solid #e0d9cc;
+  border-top: 6px solid #7BAFD4;
+  border-radius: 8px;
+  padding: 28px;
+  overflow: visible;
+}
+
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: #555;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label img {
+  width: 20px;
+  height: 20px;
+}
+
+.doc-heading {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid #e0d9cc;
+}
+
+.doc-section {
+  margin-bottom: 28px;
+}
+
+.doc-section:last-child {
+  margin-bottom: 0;
+}
+
+.slot {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.slot-bar {
+  height: 22px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1.5px dashed #ccc5b4;
+  display: block;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+
+.slot-box {
+  width: 100%;
+  max-width: 640px;
+  height: 72px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1.5px dashed #ccc5b4;
+  display: block;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+
+.slot-box.short { height: 56px; }
+.slot-box.tall { height: 120px; }
+
+.label-with-hint > .hover-hint {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #cfc7b7;
+  border-radius: 50%;
+  background: #faf7f0;
+  color: #aaa293;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.label-with-hint > .hover-hint {
+  flex-shrink: 0;
+}
+
+.hover-hint:hover,
+.hover-hint:focus {
+  border-color: #b5ab9b;
+  background: #fff;
+  color: #6d6457;
+}
+
+.slot-bar.w-xs  { width: 40px; }
+.slot-bar.w-sm  { width: 60px; }
+.slot-bar.w-md  { width: 100px; }
+.slot-bar.w-lg  { width: 150px; }
+.slot-bar.w-xl  { width: 200px; }
+.slot-bar.w-2xl { width: 280px; }
+.slot-bar.w-3xl { width: 360px; }
+.slot-bar.w-full { width: 100%; }
+
+.text-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  width: min(100%, 640px);
+  max-width: 640px;
+}
+
+.text-block .slot {
+  width: 100%;
+  max-width: 100%;
+}
+
+.text-block .slot-box {
+  flex: 1;
+  max-width: none;
+}
+
+.text-block .slot-bar { height: 16px; }
+
+.text-block .slot-bar.w-full { width: min(100%, 640px); }
+
+.label-with-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  width: max-content;
+  cursor: pointer;
+}
+
+.label-with-hint .reel-detail-label {
+  margin-bottom: 0;
+}
+
+.slot-source {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e0d9cc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  opacity: 0;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 48px));
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  transform: translateY(4px);
+  z-index: 10;
+}
+
+.label-with-hint:has(.hover-hint:hover) + .slot .slot-source,
+.label-with-hint:has(.hover-hint:focus) + .slot .slot-source,
+.label-with-hint:has(.hover-hint:hover) + .text-block .slot-source,
+.label-with-hint:has(.hover-hint:focus) + .text-block .slot-source {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.slot-source img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.slot-source span {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.4;
+  max-width: 320px;
+}
+
+.reel-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.reel-slot {
+  position: relative;
+  width: 180px;
+  height: 320px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1.5px dashed #ccc5b4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.reel-slot img {
+  width: 28px;
+  height: 28px;
+  opacity: 0.35;
+}
+
+.reel-slot .reel-label {
+  font-size: 10px;
+  color: #b5ad9e;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.reel-source {
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e0d9cc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 48px));
+  z-index: 10;
+}
+
+.label-with-hint:has(.hover-hint:hover) + .reel-source,
+.label-with-hint:has(.hover-hint:focus) + .reel-source {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.reel-source img {
+  width: 16px;
+  height: 16px;
+  opacity: 1;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.reel-source span {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.4;
+}
+
+.reel-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+  max-width: 720px;
+}
+
+.reel-detail-label {
+  font-size: 10px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.reel-detail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reel-stats {
+  display: flex;
+  gap: 20px;
+}
+
+.stat-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-slot .reel-detail-label {
+  margin-bottom: 0;
+}
+
+.ghost-text {
+  opacity: 0.25;
+}
+
+.ghost-text .slot-box {
+  cursor: default;
+}
+
+</style>
+</head>
+<body>
+
+<div class="output-section">
+  <div class="section-label">
+    <img src="../public/icons/html.svg" alt="HTML">
+    SF fitness studio reel playbook
+  </div>
+
+  <!-- Section 1: SoulCycle top reel -->
+  <div class="doc-section">
+    <div class="doc-heading">@SoulCycle — Highest Engagement Reel</div>
+
+    <div class="reel-row">
+      <div class="reel-slot" data-slot="reel_embed_soulcycle">
+        <img src="../public/icons/apps/instagram.svg" alt="IG">
+        <span class="label-with-hint"><span class="reel-label">IG Reel</span><span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span></span>
+        <div class="reel-source">
+          <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+          <span>The highest-liked reel from @soulcycle, embedded directly.</span>
+        </div>
+      </div>
+      <div class="reel-detail">
+        <div class="reel-detail-group">
+          <div class="label-with-hint">
+            <span class="reel-detail-label">Caption</span>
+            <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+          </div>
+          <div class="slot" data-slot="caption_soulcycle">
+            <span class="slot-bar w-3xl"></span>
+            <div class="slot-source">
+              <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+              <span>The caption text from @soulcycle's top reel.</span>
+            </div>
+          </div>
+        </div>
+        <div class="reel-stats">
+          <div class="stat-slot">
+            <div class="label-with-hint">
+              <span class="reel-detail-label">Likes</span>
+              <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+            </div>
+            <div class="slot" data-slot="likes_soulcycle">
+              <span class="slot-bar w-sm"></span>
+              <div class="slot-source">
+                <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+                <span>Engagement count pulled from the @soulcycle reel.</span>
+              </div>
+            </div>
+          </div>
+          <div class="stat-slot">
+            <div class="label-with-hint">
+              <span class="reel-detail-label">Comments</span>
+              <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+            </div>
+            <div class="slot" data-slot="comments_soulcycle">
+              <span class="slot-bar w-sm"></span>
+              <div class="slot-source">
+                <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+                <span>Engagement count pulled from the @soulcycle reel.</span>
+              </div>
+            </div>
+          </div>
+          <div class="stat-slot">
+            <div class="label-with-hint">
+              <span class="reel-detail-label">Saves</span>
+              <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+            </div>
+            <div class="slot" data-slot="saves_soulcycle">
+              <span class="slot-bar w-xs"></span>
+              <div class="slot-source">
+                <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+                <span>Engagement count pulled from the @soulcycle reel.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="reel-detail-group">
+          <div class="label-with-hint">
+            <span class="reel-detail-label">What's working</span>
+            <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+          </div>
+          <div class="text-block">
+            <div class="slot" data-slot="analysis_soulcycle">
+              <span class="slot-box"></span>
+              <div class="slot-source">
+                <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+                <span>AI-written breakdown of what makes this reel perform well.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Barry's top reel -->
+  <div class="doc-section">
+    <div class="doc-heading">@Barrys — Highest Engagement Reel</div>
+
+    <div class="reel-row">
+      <div class="reel-slot" data-slot="reel_embed_barrys">
+        <img src="../public/icons/apps/instagram.svg" alt="IG">
+        <span class="label-with-hint"><span class="reel-label">IG Reel</span><span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span></span>
+        <div class="reel-source">
+          <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+          <span>The highest-liked reel from @barrys, embedded directly.</span>
+        </div>
+      </div>
+      <div class="reel-detail">
+        <div class="reel-detail-group">
+          <div class="label-with-hint">
+            <span class="reel-detail-label">Caption</span>
+            <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+          </div>
+          <div class="slot" data-slot="caption_barrys">
+            <span class="slot-bar w-2xl"></span>
+            <div class="slot-source">
+              <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+              <span>The caption text from @barrys' top reel.</span>
+            </div>
+          </div>
+        </div>
+        <div class="reel-stats">
+          <div class="stat-slot">
+            <div class="label-with-hint">
+              <span class="reel-detail-label">Likes</span>
+              <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+            </div>
+            <div class="slot" data-slot="likes_barrys">
+              <span class="slot-bar w-sm"></span>
+              <div class="slot-source">
+                <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+                <span>Engagement count pulled from the @barrys reel.</span>
+              </div>
+            </div>
+          </div>
+          <div class="stat-slot">
+            <div class="label-with-hint">
+              <span class="reel-detail-label">Comments</span>
+              <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+            </div>
+            <div class="slot" data-slot="comments_barrys">
+              <span class="slot-bar w-xs"></span>
+              <div class="slot-source">
+                <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+                <span>Engagement count pulled from the @barrys reel.</span>
+              </div>
+            </div>
+          </div>
+          <div class="stat-slot">
+            <div class="label-with-hint">
+              <span class="reel-detail-label">Saves</span>
+              <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+            </div>
+            <div class="slot" data-slot="saves_barrys">
+              <span class="slot-bar w-sm"></span>
+              <div class="slot-source">
+                <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+                <span>Engagement count pulled from the @barrys reel.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="reel-detail-group">
+          <div class="label-with-hint">
+            <span class="reel-detail-label">What's working</span>
+            <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+          </div>
+          <div class="text-block">
+            <div class="slot" data-slot="analysis_barrys">
+              <span class="slot-box"></span>
+              <div class="slot-source">
+                <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+                <span>AI-written breakdown of what makes this reel perform well.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Head-to-head + recommendations -->
+  <div class="doc-section">
+    <div class="doc-heading">What to steal for your studio</div>
+
+    <div class="text-block" style="margin-bottom: 16px;">
+      <div class="label-with-hint">
+        <span class="reel-detail-label">Posting strategy</span>
+        <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span>
+      </div>
+      <div class="slot" data-slot="posting_strategy">
+        <span class="slot-box tall"></span>
+        <div class="slot-source">
+          <img src="../public/icons/apps/instagram.svg" alt="Instagram">
+          <span>Actionable posting strategy based on what's working for both @soulcycle and @barrys.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-block ghost-text">
+      <span class="slot-box short"></span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

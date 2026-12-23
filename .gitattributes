@@ -1,0 +1,6 @@
+# Keep source fixtures and shell scripts identical on Windows and macOS.
+*.mjs text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.sh text eol=lf

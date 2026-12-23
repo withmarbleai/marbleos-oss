@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Preview — TikTok Creator Hooks</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: #f5f0e8;
+  color: #2a2a2a;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+.output-section {
+  background: #faf7f0;
+  border: 1.5px solid #e0d9cc;
+  border-top: 6px solid #217346;
+  border-radius: 8px;
+  padding: 24px;
+  overflow: visible;
+}
+
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: #555;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label img {
+  width: 20px;
+  height: 20px;
+}
+
+.spreadsheet {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spreadsheet thead th {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1.5px solid #e0d9cc;
+}
+
+.spreadsheet tbody td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #eee8dd;
+  vertical-align: middle;
+}
+
+.slot {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.slot-bar {
+  height: 22px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1.5px dashed #ccc5b4;
+  display: block;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+
+.hover-hint {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #cfc7b7;
+  border-radius: 50%;
+  background: #faf7f0;
+  color: #aaa293;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.hover-hint:hover,
+.hover-hint:focus {
+  border-color: #b5ab9b;
+  background: #fff;
+  color: #6d6457;
+}
+
+.label-with-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  width: max-content;
+}
+
+.slot-bar.w-xs  { width: 40px; }
+.slot-bar.w-sm  { width: 60px; }
+.slot-bar.w-md  { width: 100px; }
+.slot-bar.w-lg  { width: 150px; }
+.slot-bar.w-xl  { width: 200px; }
+
+.slot-source {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e0d9cc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  transform: translateY(4px);
+  width: max-content;
+  max-width: min(360px, calc(100vw - 48px));
+}
+
+.hover-hint:hover + .slot-source,
+.hover-hint:focus + .slot-source {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.slot-source img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.slot-source span {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.4;
+  max-width: 320px;
+}
+
+.ghost-1 { opacity: 0.35; }
+.ghost-2 { opacity: 0.15; }
+.ghost-1 td, .ghost-2 td { border-bottom: none; }
+.ghost-1 .slot-bar { border-color: #d8d2c5; }
+.ghost-2 .slot-bar { border-color: #e0dbd0; }
+</style>
+</head>
+<body>
+
+<div class="output-section">
+  <div class="section-label">
+    <img src="../public/icons/sheets.svg" alt="Spreadsheet">
+    AI productivity creator hooks
+  </div>
+
+  <table class="spreadsheet">
+    <thead>
+      <tr>
+        <th><span class="label-with-hint">Creator <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/tiktok.png" alt="TikTok"><span>Creator handle from TikTok search results for AI productivity content.</span></span></span></th>
+        <th><span class="label-with-hint">Best Hook <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/tiktok.png" alt="TikTok"><span>Opening hook text from the creator's highest-traction AI productivity video.</span></span></span></th>
+        <th><span class="label-with-hint">Views <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/tiktok.png" alt="TikTok"><span>View count from the TikTok video page.</span></span></span></th>
+        <th><span class="label-with-hint">Why It Landed <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/tiktok.png" alt="TikTok"><span>Short analysis of the hook, format, promise, or pain point driving traction.</span></span></span></th>
+        <th><span class="label-with-hint">Traction Rank <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/tiktok.png" alt="TikTok"><span>Rank based on view count, hook clarity, and repeatable content pattern.</span></span></span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-lg" data-slot="creator_handle"></span>
+          </div>
+        </td>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-xl" data-slot="best_hook"></span>
+          </div>
+        </td>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-sm" data-slot="view_count"></span>
+          </div>
+        </td>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-xl" data-slot="why_it_landed"></span>
+          </div>
+        </td>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-sm" data-slot="traction_rank"></span>
+          </div>
+        </td>
+      </tr>
+      <tr class="ghost-1">
+        <td><span class="slot-bar w-lg"></span></td>
+        <td><span class="slot-bar w-xl"></span></td>
+        <td><span class="slot-bar w-sm"></span></td>
+        <td><span class="slot-bar w-lg"></span></td>
+        <td><span class="slot-bar w-sm"></span></td>
+      </tr>
+      <tr class="ghost-2">
+        <td><span class="slot-bar w-md"></span></td>
+        <td><span class="slot-bar w-xl"></span></td>
+        <td><span class="slot-bar w-sm"></span></td>
+        <td><span class="slot-bar w-lg"></span></td>
+        <td><span class="slot-bar w-sm"></span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

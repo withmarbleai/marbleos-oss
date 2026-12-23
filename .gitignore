@@ -38,8 +38,6 @@ resources/toolchain/bin/*
 tools/codex-claude-proxy/codex-claude-proxy
 tools/codex-claude-proxy/codex-claude-proxy.exe
 
-# Sentry Config File
-.env.sentry-build-plugin
 .gstack/
 
 # Task output files (generated locally, not tracked)
@@ -57,4 +55,4 @@ outputs/
 .claude/
 .atuin/
 .playwright-mcp/
-supabase-secret-key.txt
+*-secret-key.txt

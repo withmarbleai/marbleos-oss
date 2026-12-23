@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Preview — Slot Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: #f5f0e8;
+  color: #2a2a2a;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+.preview-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.preview-header h1 {
+  font-family: 'Caveat', cursive;
+  font-size: 28px;
+  font-weight: 600;
+  color: #2a2a2a;
+  margin-bottom: 4px;
+}
+
+.preview-header .subtitle {
+  font-size: 12px;
+  color: #999;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.output-section {
+  background: #faf7f0;
+  border: 1.5px solid #e0d9cc;
+  border-top: 6px solid #217346;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+  overflow: visible;
+}
+
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: #555;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label img {
+  width: 20px;
+  height: 20px;
+}
+
+.spreadsheet {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spreadsheet thead th {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1.5px solid #e0d9cc;
+}
+
+.spreadsheet tbody td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #eee8dd;
+  vertical-align: middle;
+}
+
+/* ── Slot with tooltip ── */
+.slot {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.slot-bar {
+  height: 22px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1.5px dashed #ccc5b4;
+  display: block;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+
+.hover-hint {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #cfc7b7;
+  border-radius: 50%;
+  background: #faf7f0;
+  color: #aaa293;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.hover-hint:hover,
+.hover-hint:focus {
+  border-color: #b5ab9b;
+  background: #fff;
+  color: #6d6457;
+}
+
+.label-with-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  width: max-content;
+}
+
+.slot-bar.w-xs  { width: 40px; }
+.slot-bar.w-sm  { width: 60px; }
+.slot-bar.w-md  { width: 100px; }
+.slot-bar.w-lg  { width: 150px; }
+.slot-bar.w-xl  { width: 200px; }
+
+/* ── Source tooltip ── */
+.slot-source {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e0d9cc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  transform: translateY(4px);
+  width: max-content;
+  max-width: min(360px, calc(100vw - 48px));
+}
+
+.hover-hint:hover + .slot-source,
+.hover-hint:focus + .slot-source {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.slot-source img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.slot-source span {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.4;
+  max-width: 320px;
+}
+
+/* Ghost rows */
+.ghost-1 { opacity: 0.35; }
+.ghost-2 { opacity: 0.15; }
+.ghost-1 td, .ghost-2 td { border-bottom: none; }
+
+.ghost-1 .slot-bar { border-color: #d8d2c5; }
+.ghost-2 .slot-bar { border-color: #e0dbd0; }
+
+.process-section {
+  border: 1px dashed #d5cfc3;
+  border-radius: 8px;
+  padding: 16px 20px;
+  opacity: 0.6;
+}
+
+.process-section .section-label {
+  font-size: 14px;
+  color: #bba;
+  margin-bottom: 8px;
+}
+
+.process-steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.process-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.process-step .icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #e8e2d6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.process-arrow { color: #ccc; }
+
+.preview-footer {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 12px;
+  color: #bbb;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<div class="output-section">
+  <div class="section-label">
+    <img src="../public/icons/sheets.svg" alt="Spreadsheet">
+    Bernal premium cheese prospects
+  </div>
+
+  <table class="spreadsheet">
+    <thead>
+      <tr>
+        <th><span class="label-with-hint">Shop Name <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/google-search.png" alt="Google Search"><span>Pizza shop name from search results near Bernal Heights.</span></span></span></th>
+        <th><span class="label-with-hint">Contact Info <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/google-search.png" alt="Google Search"><span>Phone, website, and address from each shop's Google Business listing.</span></span></span></th>
+        <th><span class="label-with-hint">Est. Size <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/google-search.png" alt="Google Search"><span>Number of Yelp reviews used as a proxy for pizza shop volume.</span></span></span></th>
+        <th><span class="label-with-hint">Specialty Keywords <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/google-search.png" alt="Google Search"><span>Keywords found in website or listing copy, such as artisanal, wood-fired, organic, imported cheese, or specialty pies.</span></span></span></th>
+        <th><span class="label-with-hint">Prospect Rank <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/google-search.png" alt="Google Search"><span>Rank based on volume proxy and specialty pizza fit.</span></span></span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-lg" data-slot="shop_name"></span>
+          </div>
+        </td>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-xl" data-slot="contact_info"></span>
+          </div>
+        </td>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-md" data-slot="estimated_size"></span>
+          </div>
+        </td>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-lg" data-slot="specialty_keywords"></span>
+          </div>
+        </td>
+        <td>
+          <div class="slot">
+            <span class="slot-bar w-sm" data-slot="prospect_rank"></span>
+          </div>
+        </td>
+      </tr>
+      <tr class="ghost-1">
+        <td><span class="slot-bar w-md"></span></td>
+        <td><span class="slot-bar w-xl"></span></td>
+        <td><span class="slot-bar w-md"></span></td>
+        <td><span class="slot-bar w-lg"></span></td>
+        <td><span class="slot-bar w-sm"></span></td>
+      </tr>
+      <tr class="ghost-2">
+        <td><span class="slot-bar w-lg"></span></td>
+        <td><span class="slot-bar w-xl"></span></td>
+        <td><span class="slot-bar w-md"></span></td>
+        <td><span class="slot-bar w-lg"></span></td>
+        <td><span class="slot-bar w-sm"></span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+</body>
+</html>

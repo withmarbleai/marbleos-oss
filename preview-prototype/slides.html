@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Preview — Luxury Concierge Pitch Refresh</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: #f5f0e8;
+  color: #2a2a2a;
+  padding: 16px;
+}
+
+.output-section {
+  background: #faf7f0;
+  border: 1.5px solid #e0d9cc;
+  border-top: 6px solid #f0c24a;
+  border-radius: 8px;
+  padding: 18px 20px 20px;
+  overflow: visible;
+}
+
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: #555;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label img {
+  width: 20px;
+  height: 20px;
+}
+
+.deck {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 14px;
+}
+
+.slide {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #fffdf7;
+  border: 1.5px solid #e6dfd0;
+  border-radius: 6px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 6px 12px -8px rgba(0, 0, 0, 0.08);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.slide-number {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 10px;
+  color: #b8b0a0;
+  letter-spacing: 0.5px;
+}
+
+.slide-eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #aaa;
+  margin-bottom: 10px;
+}
+
+/* ── Slot primitives ── */
+.slot {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.slot-bar {
+  height: 22px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1.5px dashed #ccc5b4;
+  display: block;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+
+.label-with-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  width: max-content;
+}
+
+.field-label {
+  font-size: 9px;
+  color: #aaa;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.hover-hint {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #cfc7b7;
+  border-radius: 50%;
+  background: #faf7f0;
+  color: #aaa293;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.hover-hint:hover,
+.hover-hint:focus {
+  border-color: #b5ab9b;
+  background: #fff;
+  color: #6d6457;
+}
+
+.slot-bar.w-xs  { width: 40px; }
+.slot-bar.w-sm  { width: 60px; }
+.slot-bar.w-md  { width: 100px; }
+.slot-bar.w-lg  { width: 150px; }
+.slot-bar.w-xl  { width: 200px; }
+.slot-bar.w-2xl { width: 280px; }
+.slot-bar.w-3xl { width: 360px; }
+.slot-bar.w-full { width: 100%; }
+
+.slot-source {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e0d9cc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 48px));
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  transform: translateY(4px);
+  z-index: 10;
+}
+
+.hover-hint:hover + .slot-source,
+.hover-hint:focus + .slot-source {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.slot-source img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.slot-source span {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.4;
+  max-width: 320px;
+}
+
+/* ── Slide 1: title ── */
+.slide-title {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.slide-title .title-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.slide-title .slot-bar { height: 26px; }
+.slide-title .slot-bar.w-3xl { height: 32px; }
+
+.title-divider {
+  width: 40px;
+  height: 1.5px;
+  background: #e0d9cc;
+  border-radius: 1px;
+}
+
+/* ── Slide 2: services grid (3x2) ── */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 10px;
+  flex: 1;
+}
+
+.tile {
+  position: relative;
+  border: 1px solid #ebe4d4;
+  border-radius: 5px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  background: #fbf8f0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tile-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1.5px dashed #ccc5b4;
+}
+
+.tile .slot-bar { height: 12px; width: 100%; }
+.tile .slot-bar.tile-name { height: 14px; max-width: 80%; }
+
+/* ── Slide 3: pricing tiers ── */
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  flex: 1;
+}
+
+.tier {
+  position: relative;
+  border: 1px solid #ebe4d4;
+  border-radius: 5px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #fbf8f0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tier .slot-bar { height: 10px; width: 80%; }
+.tier .slot-bar.tier-name-bar { height: 14px; width: 70%; }
+.tier .slot-bar.tier-price-bar { height: 18px; width: 55%; }
+
+.tier-divider {
+  height: 1px;
+  background: #ebe4d4;
+  margin: 2px 0;
+}
+
+.tier-features {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tier-feature {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tier-feature::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #cbc2af;
+  flex-shrink: 0;
+}
+
+/* ── Slide 4: social proof ── */
+.quotes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.quote {
+  position: relative;
+  border: 1px solid #ebe4d4;
+  border-radius: 5px;
+  padding: 10px 12px;
+  background: #fbf8f0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  flex: 1;
+}
+
+.quote-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px dashed #ccc5b4;
+  flex-shrink: 0;
+}
+
+.quote-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.quote .slot-bar { height: 10px; }
+.quote .quote-text { width: 100%; }
+.quote .quote-attribution { width: 40%; height: 8px; }
+
+</style>
+</head>
+<body>
+
+<div class="output-section">
+  <div class="section-label">
+    <img src="../public/icons/slides.svg" alt="Slides">
+    Luxury concierge pitch refresh
+  </div>
+
+  <div class="deck">
+
+    <!-- Slide 1: Title / repositioning -->
+    <div class="slide slide-title">
+      <span class="slide-number">1 / 7</span>
+      <div class="title-stack">
+        <div class="label-with-hint field-label">Brand lockup <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/website-crawler.png" alt="Website crawler"><span>Your brand name pulled from the uploaded deck.</span></span></div>
+        <div class="slot" data-slot="deck_brand_lockup">
+          <span class="slot-bar w-md"></span>
+        </div>
+        <div class="label-with-hint field-label">Headline <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/website-crawler.png" alt="Website crawler"><span>Repositioning headline distilled from top luxury concierge homepage hero lines.</span></span></div>
+        <div class="slot" data-slot="repositioning_headline">
+          <span class="slot-bar w-3xl"></span>
+        </div>
+        <div class="title-divider"></div>
+        <div class="label-with-hint field-label">Audience subtitle <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/website-crawler.png" alt="Website crawler"><span>Target audience phrasing common across luxury concierge who it's for sections.</span></span></div>
+        <div class="slot" data-slot="audience_subtitle">
+          <span class="slot-bar w-2xl"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Services grid (3x2) -->
+    <div class="slide">
+      <span class="slide-number">3 / 7</span>
+      <div class="slide-eyebrow"><span class="label-with-hint">What we do <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/website-crawler.png" alt="Website crawler"><span>Service categories appearing across leading luxury concierge menus.</span></span></span></div>
+      <div class="services-grid">
+        <div class="tile" data-slot="service_1">
+          <span class="tile-icon"></span>
+          <span class="slot-bar tile-name"></span>
+          <span class="slot-bar"></span>
+        </div>
+        <div class="tile" data-slot="service_2">
+          <span class="tile-icon"></span>
+          <span class="slot-bar tile-name"></span>
+          <span class="slot-bar"></span>
+        </div>
+        <div class="tile" data-slot="service_3">
+          <span class="tile-icon"></span>
+          <span class="slot-bar tile-name"></span>
+          <span class="slot-bar"></span>
+        </div>
+        <div class="tile" data-slot="service_4">
+          <span class="tile-icon"></span>
+          <span class="slot-bar tile-name"></span>
+          <span class="slot-bar"></span>
+        </div>
+        <div class="tile" data-slot="service_5">
+          <span class="tile-icon"></span>
+          <span class="slot-bar tile-name"></span>
+          <span class="slot-bar"></span>
+        </div>
+        <div class="tile" data-slot="service_6">
+          <span class="tile-icon"></span>
+          <span class="slot-bar tile-name"></span>
+          <span class="slot-bar"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Pricing tiers -->
+    <div class="slide">
+      <span class="slide-number">5 / 7</span>
+      <div class="slide-eyebrow"><span class="label-with-hint">Membership tiers <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/website-crawler.png" alt="Website crawler"><span>Tier names, price bands, and inclusions benchmarked from competitor membership pages.</span></span></span></div>
+      <div class="tiers">
+        <div class="tier" data-slot="tier_entry">
+          <span class="slot-bar tier-name-bar"></span>
+          <span class="slot-bar tier-price-bar"></span>
+          <div class="tier-divider"></div>
+          <div class="tier-features">
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+          </div>
+        </div>
+        <div class="tier" data-slot="tier_mid">
+          <span class="slot-bar tier-name-bar"></span>
+          <span class="slot-bar tier-price-bar"></span>
+          <div class="tier-divider"></div>
+          <div class="tier-features">
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+          </div>
+        </div>
+        <div class="tier" data-slot="tier_top">
+          <span class="slot-bar tier-name-bar"></span>
+          <span class="slot-bar tier-price-bar"></span>
+          <div class="tier-divider"></div>
+          <div class="tier-features">
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+            <div class="tier-feature"><span class="slot-bar"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Social proof -->
+    <div class="slide">
+      <span class="slide-number">6 / 7</span>
+      <div class="slide-eyebrow"><span class="label-with-hint">Social proof <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="slot-source"><img src="../public/icons/apps/website-crawler.png" alt="Website crawler"><span>Existing client testimonials pulled from your uploaded deck.</span></span></span></div>
+      <div class="quotes">
+        <div class="quote" data-slot="testimonial_1">
+          <span class="quote-avatar"></span>
+          <div class="quote-body">
+            <span class="slot-bar quote-text"></span>
+            <span class="slot-bar quote-text"></span>
+            <span class="slot-bar quote-attribution"></span>
+          </div>
+        </div>
+        <div class="quote" data-slot="testimonial_2">
+          <span class="quote-avatar"></span>
+          <div class="quote-body">
+            <span class="slot-bar quote-text"></span>
+            <span class="slot-bar quote-text"></span>
+            <span class="slot-bar quote-attribution"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

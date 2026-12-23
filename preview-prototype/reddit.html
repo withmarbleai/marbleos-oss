@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Preview — Moving Company Complaints</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: #f5f0e8;
+  color: #2a2a2a;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+.output-section {
+  background: #faf7f0;
+  border: 1.5px solid #e0d9cc;
+  border-top: 6px solid #9b72b0;
+  border-radius: 8px;
+  padding: 24px;
+  overflow: visible;
+}
+
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: #555;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label img {
+  width: 20px;
+  height: 20px;
+}
+
+/* ── Bar chart skeleton ── */
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.chart-title {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-bottom: 20px;
+}
+
+.chart-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  height: 180px;
+  padding-bottom: 0;
+  border-bottom: 1.5px solid #e0d9cc;
+}
+
+.bar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.bar-slot {
+  width: 100%;
+  max-width: 64px;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  border: 1.5px dashed #ccc5b4;
+  border-bottom: none;
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hover-hint {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #cfc7b7;
+  border-radius: 50%;
+  background: #faf7f0;
+  color: #aaa293;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.hover-hint:hover,
+.hover-hint:focus {
+  border-color: #b5ab9b;
+  background: #fff;
+  color: #6d6457;
+}
+
+.label-with-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+}
+
+/* Varying heights to suggest different values */
+.bar-slot.h-1 { height: 85%; }
+.bar-slot.h-2 { height: 60%; }
+.bar-slot.h-3 { height: 45%; }
+.bar-slot.h-4 { height: 30%; }
+.bar-slot.h-5 { height: 18%; }
+
+/* Value slot at top of bar */
+.bar-value {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 12px;
+  border-radius: 3px;
+  background: #faf7f0;
+  border: 1.5px dashed #ccc5b4;
+}
+
+.chart-labels {
+  display: flex;
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.chart-labels > span {
+  flex: 1;
+  text-align: center;
+  font-size: 10px;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ── Source tooltip (on hints) ── */
+.bar-source {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e0d9cc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 48px));
+  z-index: 10;
+}
+
+.hover-hint:hover + .bar-source,
+.hover-hint:focus + .bar-source {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.bar-source img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.bar-source span {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.4;
+  max-width: 320px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="output-section">
+  <div class="section-label">
+    <img src="../public/icons/graphic.svg" alt="Graphic">
+    Local mover complaint categories
+  </div>
+
+  <div class="chart">
+    <div class="chart-title">Problems mentioned in Reddit complaints</div>
+
+    <div class="chart-body">
+      <div class="bar-group">
+        <div class="bar-slot h-1" data-slot="hidden_fees_count">
+          <div class="bar-value"></div>
+        </div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-slot h-2" data-slot="damaged_items_count">
+          <div class="bar-value"></div>
+        </div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-slot h-3" data-slot="late_no_show_count">
+          <div class="bar-value"></div>
+        </div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-slot h-4" data-slot="deposit_disputes_count">
+          <div class="bar-value"></div>
+        </div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-slot h-5" data-slot="communication_count">
+          <div class="bar-value"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-labels">
+      <span><span class="label-with-hint">Hidden fees <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="bar-source"><img src="../public/icons/reddit.png" alt="Reddit"><span>Count of Reddit complaints about surprise charges, hourly add-ons, and quote changes from local movers.</span></span></span></span>
+      <span><span class="label-with-hint">Damaged items <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="bar-source"><img src="../public/icons/reddit.png" alt="Reddit"><span>Count of Reddit complaints about broken furniture, lost boxes, and poor item handling.</span></span></span></span>
+      <span><span class="label-with-hint">Late / no-show <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="bar-source"><img src="../public/icons/reddit.png" alt="Reddit"><span>Count of Reddit complaints about movers arriving late, canceling, or not showing up.</span></span></span></span>
+      <span><span class="label-with-hint">Deposit issues <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="bar-source"><img src="../public/icons/reddit.png" alt="Reddit"><span>Count of Reddit complaints about deposits, refunds, and cancellation fee disputes.</span></span></span></span>
+      <span><span class="label-with-hint">Poor comms <span class="hover-hint" role="button" aria-label="Show source" tabindex="0">?</span><span class="bar-source"><img src="../public/icons/reddit.png" alt="Reddit"><span>Count of Reddit complaints about vague updates, unreachable dispatchers, and poor follow-through.</span></span></span></span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

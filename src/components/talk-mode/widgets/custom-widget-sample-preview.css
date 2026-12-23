@@ -1,0 +1,12 @@
+.custom-widget-sample-preview .custom-metrics-history-group { padding: 12px; }
+.custom-widget-sample-preview .custom-metrics-history-grid { gap: 12px; }
+.custom-widget-sample-preview .custom-metric-label { font-size: 12px; }
+.custom-widget-sample-preview .custom-metric-period { margin-top: 4px; font-size: 10px; }
+.custom-widget-sample-preview .custom-metric-total { margin-top: 6px; font-size: 26px; }
+.custom-widget-sample-preview .custom-metric-comparison { margin-top: 6px; font-size: 10px; }
+.custom-widget-sample-preview .custom-metric-line { margin: 12px 0; }
+.custom-widget-sample-preview .custom-metric-line svg { height: 72px; }
+.custom-widget-sample-preview .custom-metric-line polyline { vector-effect: non-scaling-stroke; }
+.custom-widget-sample-preview .custom-metric-bars { gap: 3px; padding: 8px 0 0; }
+.custom-widget-sample-preview .custom-metric-bars button { min-width: 0; }
+.custom-widget-sample-preview .custom-metric-bar-track { height: 56px; }

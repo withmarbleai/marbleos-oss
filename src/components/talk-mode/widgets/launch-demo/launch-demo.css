@@ -1,0 +1,17 @@
+.launch-demo { min-height: 100vh; padding: 30px 46px 60px; background: #35434f; color: var(--talk-widget-body-text); }
+.launch-demo-inner { max-width: 1120px; margin: 0 auto; }
+.launch-demo-heading { margin: 24px 0 40px; }
+.launch-demo-heading h1 { margin-top: 22px; font-size: clamp(30px, 4vw, 44px); font-weight: 400; letter-spacing: -.04em; color: var(--talk-widget-heading-text); }
+.launch-demo-heading > p { font-size: 13px; color: var(--talk-widget-secondary-text); }
+.launch-demo-heading > p:last-child { margin-top: 18px; line-height: 1.7; }
+.launch-demo-board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); align-items: start; gap: 28px; }
+.launch-demo-board > * { min-width: 0; }
+.launch-demo-board > :hover, .launch-demo-board > :focus-within { z-index: 1; }
+.launch-demo-note { margin-top: 100px; font-size: 11px; line-height: 1.8; color: var(--talk-widget-secondary-text); }
+.launch-demo-isolated { max-width: 680px; }
+.launch-demo-isolated[data-widget='spend'] { max-width: 390px; }
+.launch-demo-boundaries { display: grid; gap: 40px; }
+@media (max-width: 850px) {
+  .launch-demo { padding: 24px 20px 60px; }
+  .launch-demo-board { grid-template-columns: minmax(0, 1fr); row-gap: 60px; }
+}

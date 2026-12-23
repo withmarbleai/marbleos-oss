@@ -1,0 +1,99 @@
+.custom-metrics-history-group { container-type: inline-size; padding: 20px 24px 24px; }
+.custom-metrics-history-group + .custom-metrics-history-group { border-top: 1px solid var(--talk-widget-row-divider); }
+.custom-metrics-history-grid { display: grid; grid-template-columns: repeat(var(--metric-columns), minmax(0, 1fr)); gap: 28px; align-items: start; }
+.custom-history-metric { min-width: 0; color: var(--talk-widget-chart-line); }
+.custom-history-metric:nth-child(even), .custom-history-metric[data-chart='bar'] { color: var(--talk-widget-chart-bar); }
+.custom-metric-headline { display: block; width: 100%; padding: 0; border-radius: 6px; text-align: left; }
+.custom-metric-label { display: block; color: var(--talk-widget-body-text); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.custom-metric-period { display: block; margin-top: 6px; color: var(--talk-widget-secondary-text); font-size: 11px; font-weight: 500; line-height: 1.5; }
+.custom-metric-total { display: block; margin-top: 12px; color: var(--talk-widget-heading-text); font-size: 42px; font-weight: 500; line-height: 1.1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.custom-metric-comparison { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; color: var(--talk-widget-secondary-text); font-size: 11px; }
+.custom-metric-change { display: inline-flex; align-items: center; gap: 3px; padding: 3px 6px; border-radius: 5px; background: color-mix(in srgb, var(--talk-widget-chart-line) 8%, transparent); color: var(--talk-widget-chart-line); font-weight: 600; white-space: nowrap; }
+.custom-metric-change[data-direction='down'] { color: var(--talk-widget-chart-decline); background: color-mix(in srgb, var(--talk-widget-chart-decline) 10%, transparent); }
+.custom-metric-change[data-direction='flat'] { color: var(--talk-widget-secondary-text); background: transparent; }
+.custom-metric-summary { margin-top: 12px; color: var(--talk-widget-secondary-text); font-size: 10px; }
+.custom-metric-chart { position: relative; margin-top: 28px; }
+.custom-metric-readout { position: absolute; display: flex; font-size: 10px; pointer-events: none; }
+.custom-metric-readout strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.custom-metric-chart [data-edge] { --metric-label-shift: -50%; }
+.custom-metric-chart [data-edge='start'] { --metric-label-shift: 0%; }
+.custom-metric-chart [data-edge='end'] { --metric-label-shift: -100%; }
+.custom-metric-readout[data-edge] { right: auto; white-space: nowrap; transform: translate(var(--metric-label-shift), calc(-100% - 10px)); }
+.custom-metric-point-date { position: absolute; top: calc(100% + 10px); transform: translateX(var(--metric-label-shift)); color: var(--talk-widget-secondary-text); font-size: 11px; white-space: nowrap; pointer-events: none; }
+.custom-metric-line { margin-bottom: 26px; }
+.custom-metric-line svg { display: block; width: 100%; }
+.custom-metric-line-points { position: absolute; inset: 0; }
+.custom-metric-line-points button { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.custom-metric-crosshair { stroke: var(--talk-widget-secondary-text); stroke-opacity: .4; stroke-dasharray: 3 4; }
+.custom-metric-bar-chart { margin-top: 4px; }
+.custom-metric-bars { display: flex; gap: 6px; overflow-x: auto; padding: 24px 4px 26px; scrollbar-width: thin; }
+.custom-metric-bars button { display: flex; min-width: 28px; flex: 1; flex-direction: column; align-items: center; gap: 8px; padding: 4px 1px; border-radius: 4px; color: var(--talk-widget-secondary-text); font-size: 9px; }
+.custom-metric-bar-track { position: relative; display: flex; height: 100px; width: 100%; max-width: 40px; align-items: flex-end; }
+.custom-metric-bars .custom-metric-readout { color: var(--talk-widget-chart-bar); }
+.custom-metric-bar { display: block; width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--talk-widget-chart-bar); opacity: .45; }
+.custom-metric-bar[data-highlighted='true'] { opacity: 1; }
+.custom-metric-headline:enabled:hover { background: rgba(255,255,255,.04); }
+.custom-history-metric button:focus-visible, .custom-history-metric button[aria-pressed='true'] { outline: 2px solid var(--talk-accent-ring); outline-offset: -2px; }
+.custom-metric-empty { padding: 40px 0; color: var(--talk-widget-secondary-text); font-size: 12px; }
+@keyframes custom-widget-background-pulse {
+  0%, 100% { background-color: var(--talk-foreground-inner-background); }
+  50% { background-color: color-mix(in srgb, var(--talk-foreground-inner-background), var(--talk-widget-heading-text) 18%); }
+}
+/* 30 Hz samples of ease-in-out on each half of the two-second pulse. */
+@keyframes custom-widget-opacity-pulse {
+  0%, 100% { opacity: 0; }
+  1.666667%, 98.333333% { opacity: 0.000384; }
+  3.333333%, 96.666667% { opacity: 0.001556; }
+  5%, 95% { opacity: 0.00355; }
+  6.666667%, 93.333333% { opacity: 0.006392; }
+  8.333333%, 91.666667% { opacity: 0.010104; }
+  10%, 90% { opacity: 0.014699; }
+  11.666667%, 88.333333% { opacity: 0.02018; }
+  13.333333%, 86.666667% { opacity: 0.026534; }
+  15%, 85% { opacity: 0.033731; }
+  16.666667%, 83.333333% { opacity: 0.041719; }
+  18.333333%, 81.666667% { opacity: 0.050423; }
+  20%, 80% { opacity: 0.059739; }
+  21.666667%, 78.333333% { opacity: 0.069543; }
+  23.333333%, 76.666667% { opacity: 0.079684; }
+  25%, 75% { opacity: 0.09; }
+  26.666667%, 73.333333% { opacity: 0.100316; }
+  28.333333%, 71.666667% { opacity: 0.110457; }
+  30%, 70% { opacity: 0.120261; }
+  31.666667%, 68.333333% { opacity: 0.129577; }
+  33.333333%, 66.666667% { opacity: 0.138281; }
+  35%, 65% { opacity: 0.146269; }
+  36.666667%, 63.333333% { opacity: 0.153466; }
+  38.333333%, 61.666667% { opacity: 0.15982; }
+  40%, 60% { opacity: 0.165301; }
+  41.666667%, 58.333333% { opacity: 0.169896; }
+  43.333333%, 56.666667% { opacity: 0.173608; }
+  45%, 55% { opacity: 0.17645; }
+  46.666667%, 53.333333% { opacity: 0.178444; }
+  48.333333%, 51.666667% { opacity: 0.179616; }
+  50% { opacity: 0.18; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .custom-widget-loading-field::before { animation: custom-widget-background-pulse 2s ease-in-out infinite; }
+  /* Reuse the original brightness curve with 30 discrete updates per second. */
+  .talk-custom-widget-workshop .custom-widget-loading-field {
+    background-color: var(--talk-foreground-inner-background);
+  }
+  .talk-custom-widget-workshop .custom-widget-loading-field::before {
+    background-color: var(--talk-widget-heading-text);
+    opacity: 0;
+    animation-name: custom-widget-opacity-pulse;
+    animation-timing-function: step-end;
+  }
+}
+/* Hide loading rectangles behind the builder without moving the board cards. */
+body:has(.talk-custom-widget-workshop) .custom-widget-loading-field:not(.talk-custom-widget-workshop *) {
+  visibility: hidden;
+}
+body:has(.talk-custom-widget-workshop) .custom-widget-loading-field:not(.talk-custom-widget-workshop *)::before {
+  animation: none;
+}
+@container (max-width: 400px) {
+  .custom-metrics-history-grid { grid-template-columns: minmax(0, 1fr); }
+  .custom-metrics-history-grid > * + * { padding-top: 20px; border-top: 1px solid var(--talk-widget-row-divider); }
+}

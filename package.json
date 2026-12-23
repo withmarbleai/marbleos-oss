@@ -1,0 +1,233 @@
+{
+  "name": "marbleos-oss",
+  "productName": "MarbleOS OSS",
+  "description": "Electron desktop app for running Marble against a local workspace.",
+  "author": "Marble",
+  "license": "MIT",
+  "private": true,
+  "version": "0.0.305",
+  "type": "module",
+  "main": "electron/main.mjs",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "generate:ipc": "node scripts/generate-ipc-artifacts.mjs",
+    "ensure:libreoffice": "node scripts/prepare-libreoffice.mjs",
+    "ensure:codex-runtime": "node scripts/ensure-dev-codex-runtime.mjs",
+    "build:codex-claude-proxy": "node scripts/build-codex-claude-proxy.mjs",
+    "sync:dev-electron-app-identity": "node scripts/sync-dev-electron-app-identity.mjs",
+    "rebuild:node-native": "npm rebuild better-sqlite3",
+    "rebuild:electron-native": "node scripts/rebuild-electron-native.mjs",
+    "predev": "npm run sync:dev-electron-app-identity && npm run ensure:codex-runtime && npm run ensure:libreoffice && npm run build:codex-claude-proxy -- --if-needed && npm run generate:ipc && npm run rebuild:electron-native",
+    "prestart": "npm run predev",
+    "prebuild": "npm run generate:ipc && npm run lint",
+    "dev": "node scripts/start-dev.mjs",
+    "start": "electron .",
+    "build": "tsc -b && vite build",
+    "mcp:marble-agent": "node electron/marble-agent-mcp.mjs",
+    "pack:mac": "npm run build && electron-builder --mac --dir --publish never",
+    "mac:e2e-signing": "node scripts/mac-local-e2e-signing.mjs",
+    "pack:mac:performance": "npm run pack:mac",
+    "pack:mac:unsigned": "npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --dir --publish never -c.mac.identity=null -c.forceCodeSigning=false",
+    "dist:mac": "npm run build && scripts/package-mac.sh",
+    "dist:mac:notarized": "npm run build && scripts/package-mac.sh --notarize",
+    "verify:mac:app": "scripts/verify-mac-app.sh",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never -c.forceCodeSigning=false",
+    "dist:win:dir": "npm run build && electron-builder --win --dir --x64 --publish never -c.forceCodeSigning=false",
+    "test:model-tools": "node tests/integration/model-tools.integration.mjs",
+    "test:model-tools:env": "node scripts/run-model-tools-env.mjs",
+    "test:model-tools:chatgpt-setup": "node tests/integration/model-tools.integration.mjs --provider chatgpt --setup-only",
+    "test:model-tools:chatgpt-setup:env": "node scripts/run-model-tools-env.mjs --provider chatgpt --setup-only",
+    "test:e2e:smoke": "node tests/e2e/desktop-smoke.e2e.mjs",
+    "test:e2e:codex-hidden-context": "node tests/e2e/codex-hidden-context.e2e.mjs",
+    "test:e2e:updater-cache:mac": "node scripts/run-mac-updater-cache-e2e.mjs",
+    "test:e2e:codex-skill-sync-diagnostics": "node tests/e2e/codex-bundled-skill-sync-diagnostics.e2e.mjs",
+    "build:e2e:renderer": "tsc -b && vite build",
+    "test:e2e:talk-composer-input-performance": "npm run rebuild:electron-native && node tests/e2e/talk-running-card-performance.e2e.mjs --composer-input-regression",
+    "test:e2e:talk-running-card-performance": "npm run build:e2e:renderer && node tests/e2e/talk-running-card-performance.e2e.mjs",
+    "test:e2e:talk-running-card-performance:packaged": "node tests/e2e/talk-running-card-performance.e2e.mjs",
+    "profile:talk-running-card:sample": "node scripts/sample-talk-running-card-cpu.mjs",
+    "profile:talk-running-card:analyze": "node scripts/analyze-talk-running-card-profile.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "test": "npm run rebuild:node-native && node --test tests/unit/*.test.mjs",
+    "preview": "vite preview",
+    "storybook": "storybook dev -p 6006",
+    "build:storybook": "storybook build --output-dir storybook-static"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@napi-rs/canvas": "^0.1.97",
+    "better-sqlite3": "^12.11.1",
+    "chokidar": "^5.0.0",
+    "electron-updater": "^6.3.9",
+    "eventsource-parser": "^3.0.6",
+    "fast-json-patch": "^3.1.1",
+    "papaparse": "^5.5.3",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "5.4.296",
+    "xlsx": "^0.18.5",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@electron/osx-sign": "1.3.3",
+    "@electron/rebuild": "^4.0.4",
+    "@eslint/js": "^9.39.4",
+    "@marp-team/marp-core": "^4.3.0",
+    "@storybook/react-vite": "^10.6.0",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/node": "^24.12.0",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "concurrently": "^9.2.1",
+    "electron": "^41.0.3",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.4.0",
+    "lucide-react": "^0.577.0",
+    "playwright": "^1.60.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-markdown": "^10.1.0",
+    "react-pdf": "^10.4.1",
+    "react-tooltip": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "storybook": "^10.6.0",
+    "tailwindcss": "^4.2.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.57.0",
+    "vite": "^8.0.1",
+    "wait-on": "^9.0.4"
+  },
+  "build": {
+    "afterPack": "./scripts/prepare-libreoffice.mjs",
+    "beforePack": "./scripts/prepare-windows-vcredist.cjs",
+    "buildDependenciesFromSource": true,
+    "publish": {
+      "provider": "generic",
+      "url": "https://github.com/withmarbleai/marbleos-oss/releases/latest/download/",
+      "useMultipleRangeRequest": false
+    },
+    "appId": "ai.withmarble.marbleos.oss",
+    "productName": "MarbleOS OSS",
+    "copyright": "Copyright (c) 2026 OpenCode Inc.",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "shared/**/*",
+      "prompts/**/*",
+      "preview-prototype/**/*.html",
+      "resources/**/*",
+      "package.json",
+      "!**/.DS_Store",
+      "!**/*.log",
+      "!**/*.map",
+      "!docs{,/**/*}",
+      "!scripts{,/**/*}",
+      "!src{,/**/*}",
+      "!public{,/**/*}",
+      "!node_modules/better-sqlite3/bin{,/**/*}",
+      "!node_modules/.cache{,/**/*}",
+      "!resources/bin{,/**/*}",
+      "!resources/codex-skills{,/**/*}",
+      "!resources/toolchain{,/**/*}",
+      "!.env",
+      "!.env.local",
+      "!.env.development",
+      "!.env.development.local"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/bin",
+        "to": "bin",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "resources/toolchain",
+        "to": "toolchain",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "resources/codex-skills",
+        "to": "codex-skills",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "forceCodeSigning": true,
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "resources/icon.icns",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.inherit.plist",
+      "binaries": [
+        "Contents/Resources/bin/codex",
+        "Contents/Resources/bin/codex-code-mode-host",
+        "Contents/Resources/bin/codex-claude-proxy",
+        "Contents/Resources/bin/pdfcpu",
+        "Contents/Resources/toolchain/bin/node"
+      ],
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "signIgnore": "libreoffice/"
+    },
+    "win": {
+      "icon": "resources/512x512.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": true
+    },
+    "dmg": {
+      "writeUpdateInfo": true,
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "iconSize": 96,
+      "iconTextSize": 16,
+      "contents": [
+        {
+          "x": 150,
+          "y": 215,
+          "type": "file"
+        },
+        {
+          "x": 390,
+          "y": 215,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "artifactName": "${name}-${version}-${arch}.${ext}"
+  }
+}

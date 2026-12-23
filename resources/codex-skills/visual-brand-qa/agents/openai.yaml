@@ -1,0 +1,7 @@
+interface:
+  display_name: "Visual Brand QA"
+  short_description: "Checks close brand and reference matches"
+  default_prompt: "Use $visual-brand-qa to compare this visual deliverable with its brand or reference sources."
+
+policy:
+  allow_implicit_invocation: true

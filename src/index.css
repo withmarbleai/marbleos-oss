@@ -1,0 +1,1109 @@
+@import "tailwindcss";
+
+/* ── Base ── */
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol';
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.marble-app-background {
+  background: linear-gradient(
+    180deg,
+    #3d4a52 0%,
+    #4a5560 30%,
+    #4a5a60 60%,
+    #4a5a60 100%
+  );
+}
+
+button {
+  cursor: pointer;
+}
+
+pre,
+code {
+  font-family:
+    'SF Mono',
+    'Fira Code',
+    'Fira Mono',
+    Menlo,
+    monospace;
+}
+
+/* ── Dark scrollbars ── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.talk-tools-scroll-area {
+  scrollbar-color: color-mix(
+      in srgb,
+      var(--talk-foreground-text) 46%,
+      transparent
+    )
+    transparent;
+}
+
+.talk-tools-scroll-area::-webkit-scrollbar-thumb {
+  background: color-mix(
+    in srgb,
+    var(--talk-foreground-text) 46%,
+    transparent
+  );
+}
+
+.talk-tools-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: color-mix(
+    in srgb,
+    var(--talk-foreground-text) 65%,
+    transparent
+  );
+}
+
+.toolbar-scroll-area {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.toolbar-scroll-area::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.toolbar-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  width: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, background-color 160ms ease;
+}
+
+.toolbar-scrollbar-thumb--visible {
+  opacity: 1;
+}
+
+/* ── Frameless window drag region ── */
+/* titleBarStyle: 'hiddenInset' hides the native bar; this class makes an element draggable */
+
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag-region {
+  -webkit-app-region: no-drag;
+}
+
+/* ── Agent markdown output ── */
+
+.agent-markdown p {
+  margin: 0.7em 0;
+}
+
+.agent-markdown p:first-child {
+  margin-top: 0;
+}
+
+.agent-markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.agent-markdown strong {
+  color: var(--talk-foreground-text, #e4ecf4);
+  font-weight: 600;
+}
+
+.agent-markdown em {
+  font-style: italic;
+  color: var(--talk-foreground-text-muted, #b8cad8);
+}
+
+.agent-markdown ul,
+.agent-markdown ol {
+  margin: 0.7em 0;
+  padding-left: 1.4em;
+}
+
+.agent-markdown li {
+  margin: 0.2em 0;
+}
+
+.agent-markdown ul li {
+  list-style: disc;
+}
+
+.agent-markdown ol li {
+  list-style: decimal;
+}
+
+.agent-markdown h1,
+.agent-markdown h2,
+.agent-markdown h3,
+.agent-markdown h4 {
+  color: var(--talk-foreground-text, #e4ecf4);
+  font-weight: 600;
+  margin: 0.6em 0 0.3em;
+}
+
+.agent-markdown h1 { font-size: 1.15em; }
+.agent-markdown h2 { font-size: 1.1em; }
+.agent-markdown h3 { font-size: 1.05em; }
+.agent-markdown h4 { font-size: 1em; }
+
+.agent-markdown code {
+  background: var(
+    --talk-foreground-inner-background,
+    rgba(255, 255, 255, 0.06)
+  );
+  border-radius: 5px;
+  padding: 0.15em 0.4em;
+  font-size: 0.88em;
+  color: var(--talk-foreground-text-muted, #dcc8be);
+}
+
+.agent-markdown pre {
+  background: rgba(18, 22, 28, 0.65);
+  border-radius: 8px;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+  margin: 0.7em 0;
+}
+
+.agent-markdown pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.85em;
+  color: #a8b8c8;
+}
+
+.agent-markdown blockquote {
+  border-left: 2px solid
+    var(--talk-foreground-inner-border, rgba(255, 255, 255, 0.15));
+  padding-left: 0.8em;
+  margin: 0.7em 0;
+  color: var(--talk-foreground-text-subtle, #8a9aaa);
+}
+
+.agent-markdown a {
+  color: var(--talk-card-link-text, #7aacca);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.agent-markdown .workspace-link-button,
+.file-markdown .workspace-link-button {
+  display: inline;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.agent-markdown .workspace-link-button {
+  color: var(--talk-card-link-text, #7aacca);
+  text-underline-offset: 2px;
+}
+
+.agent-markdown .workspace-link-button:hover {
+  color: #a8c8e0;
+}
+
+.agent-result-output {
+  position: relative;
+  margin: 0.65rem 0;
+  border: 1px solid rgba(122, 172, 202, 0.24);
+  border-radius: 8px;
+  background: rgba(122, 172, 202, 0.1);
+  padding: 0.7rem 0.85rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.agent-result-output:last-child {
+  /* The copy button sits right after the response, so the
+     card should not also contribute its own trailing gap. */
+  margin-bottom: 0;
+}
+
+.agent-result-output p:first-child {
+  margin-top: 0;
+}
+
+.agent-result-output p:last-child {
+  margin-bottom: 0;
+}
+
+.agent-markdown hr {
+  border: none;
+  border-top: 1px solid
+    var(--talk-foreground-inner-border, rgba(255, 255, 255, 0.08));
+  margin: 0.6em 0;
+}
+
+.agent-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5em 0;
+  font-size: 0.9em;
+}
+
+.agent-markdown th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--talk-foreground-text, #e4ecf4);
+  padding: 0.35em 0.6em;
+  border-bottom: 1px solid
+    var(--talk-foreground-inner-border, rgba(255, 255, 255, 0.15));
+}
+
+.agent-markdown td {
+  padding: 0.3em 0.6em;
+  border-bottom: 1px solid
+    var(--talk-foreground-inner-border, rgba(255, 255, 255, 0.06));
+  color: var(--talk-foreground-text-muted, #c0ccd8);
+}
+
+.agent-markdown tr:last-child td {
+  border-bottom: none;
+}
+
+.agent-markdown tbody tr:hover {
+  background: var(
+    --talk-foreground-inner-background,
+    rgba(255, 255, 255, 0.03)
+  );
+}
+
+/* ── What's New markdown ── */
+
+.whats-new-markdown {
+  color: #c7d2dc;
+  font-size: 15px;
+  line-height: 1.72;
+}
+
+.whats-new-markdown > :first-child {
+  margin-top: 0;
+}
+
+.whats-new-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.whats-new-markdown p,
+.whats-new-markdown ul,
+.whats-new-markdown ol,
+.whats-new-markdown blockquote,
+.whats-new-markdown pre,
+.whats-new-markdown table,
+.whats-new-markdown hr {
+  margin: 1em 0;
+}
+
+.whats-new-markdown strong {
+  color: #eef3f7;
+  font-weight: 600;
+}
+
+.whats-new-markdown em {
+  color: #c0ccd8;
+  font-style: italic;
+}
+
+.whats-new-markdown ul,
+.whats-new-markdown ol {
+  padding-left: 1.35em;
+}
+
+.whats-new-markdown li {
+  margin: 0.2em 0;
+}
+
+.whats-new-markdown ul li {
+  list-style: disc;
+}
+
+.whats-new-markdown ol li {
+  list-style: decimal;
+}
+
+.whats-new-markdown h1,
+.whats-new-markdown h2,
+.whats-new-markdown h3,
+.whats-new-markdown h4 {
+  color: #eef3f7;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.15em 0 0.45em;
+}
+
+.whats-new-markdown h1 {
+  font-size: 1.5em;
+}
+
+.whats-new-markdown h2 {
+  font-size: 1.25em;
+}
+
+.whats-new-markdown h3 {
+  font-size: 1.1em;
+}
+
+.whats-new-markdown h4 {
+  font-size: 1em;
+}
+
+.whats-new-markdown code {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 0.14em 0.36em;
+  color: #b8d4ea;
+  font-size: 0.92em;
+}
+
+.whats-new-markdown pre {
+  background: rgba(12, 16, 20, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow-x: auto;
+  padding: 0.9em 1em;
+}
+
+.whats-new-markdown pre code {
+  background: none;
+  padding: 0;
+  color: #d7e2ec;
+}
+
+.whats-new-markdown blockquote {
+  border-left: 3px solid rgba(122, 172, 202, 0.65);
+  color: #aebbc8;
+  margin-left: 0;
+  padding-left: 0.9em;
+}
+
+.whats-new-markdown a {
+  color: #8fc1e0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.whats-new-markdown hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.whats-new-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+.whats-new-markdown th {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  color: #eef3f7;
+  font-weight: 600;
+  padding: 0.55em 0.7em;
+  text-align: left;
+}
+
+.whats-new-markdown td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: #c7d2dc;
+  padding: 0.5em 0.7em;
+}
+
+.whats-new-markdown tr:last-child td {
+  border-bottom: none;
+}
+
+.whats-new-markdown tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ── File markdown preview ── */
+
+.file-markdown {
+  max-width: 78ch;
+  margin: 0 auto;
+  color: #1f2937;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.file-markdown > :first-child {
+  margin-top: 0;
+}
+
+.file-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.file-markdown p,
+.file-markdown ul,
+.file-markdown ol,
+.file-markdown blockquote,
+.file-markdown pre,
+.file-markdown table,
+.file-markdown hr {
+  margin: 1.1em 0;
+}
+
+.file-markdown strong {
+  color: #0f172a;
+  font-weight: 650;
+}
+
+.file-markdown em {
+  font-style: italic;
+  color: #475569;
+}
+
+.file-markdown del {
+  color: #64748b;
+}
+
+.file-markdown h1,
+.file-markdown h2,
+.file-markdown h3,
+.file-markdown h4 {
+  color: #0f172a;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.file-markdown h1 {
+  margin: 0 0 0.85em;
+  font-size: 2.2em;
+}
+
+.file-markdown h2 {
+  margin: 1.7em 0 0.7em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 1.55em;
+}
+
+.file-markdown h3 {
+  margin: 1.45em 0 0.55em;
+  font-size: 1.2em;
+}
+
+.file-markdown h4 {
+  margin: 1.25em 0 0.45em;
+  font-size: 1.05em;
+}
+
+.file-markdown ul,
+.file-markdown ol {
+  padding-left: 1.45em;
+}
+
+.file-markdown li {
+  margin: 0.35em 0;
+}
+
+.file-markdown ul li {
+  list-style: disc;
+}
+
+.file-markdown ol li {
+  list-style: decimal;
+}
+
+.file-markdown li > p {
+  margin: 0.35em 0;
+}
+
+.file-markdown input[type='checkbox'] {
+  margin-right: 0.55em;
+  accent-color: #2563eb;
+}
+
+.file-markdown a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-decoration-color: rgba(37, 99, 235, 0.35);
+  text-underline-offset: 0.18em;
+}
+
+.file-markdown a:hover,
+.file-markdown .workspace-link-button:hover {
+  color: #1d4ed8;
+  text-decoration-color: rgba(29, 78, 216, 0.55);
+}
+
+.file-markdown .workspace-link-button {
+  color: #2563eb;
+  text-decoration-color: rgba(37, 99, 235, 0.35);
+  text-underline-offset: 0.18em;
+}
+
+.file-markdown code {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.45rem;
+  padding: 0.14em 0.38em;
+  font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, monospace;
+  font-size: 0.88em;
+  color: #0f172a;
+}
+
+.file-markdown pre {
+  overflow-x: auto;
+  background: #0f172a;
+  border-radius: 0.9rem;
+  padding: 1rem 1.1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.file-markdown pre code {
+  display: block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #dbe4f0;
+  font-size: 0.86em;
+  line-height: 1.7;
+}
+
+.file-markdown blockquote {
+  border-left: 4px solid #bfdbfe;
+  background: #f8fbff;
+  padding: 0.1em 1em;
+  color: #475569;
+  border-radius: 0 0.85rem 0.85rem 0;
+}
+
+.file-markdown hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+.file-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.85rem;
+}
+
+.file-markdown thead {
+  background: #f8fafc;
+}
+
+.file-markdown th,
+.file-markdown td {
+  padding: 0.7rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.file-markdown th {
+  font-weight: 650;
+  color: #0f172a;
+}
+
+.file-markdown td {
+  color: #334155;
+}
+
+.file-markdown tr:last-child td {
+  border-bottom: none;
+}
+
+.file-markdown tbody tr:nth-child(even) {
+  background: #fbfdff;
+}
+
+.file-markdown img {
+  display: block;
+  max-width: 100%;
+  margin: 1.4em auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.9rem;
+}
+
+.file-markdown .markdown-image-placeholder {
+  display: inline-flex;
+  align-items: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.85rem;
+  background: #f8fafc;
+  padding: 0.65rem 0.85rem;
+  color: #64748b;
+  font-size: 0.92em;
+}
+
+.file-preview-scroll-area {
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: rgba(54, 71, 87, 0.62) rgba(15, 23, 42, 0.08);
+}
+
+.file-preview-scroll-area::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+.file-preview-scroll-area::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.file-preview-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(54, 71, 87, 0.62);
+  border-radius: 999px;
+  border: 2px solid rgba(15, 23, 42, 0.08);
+}
+
+.file-preview-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(33, 45, 59, 0.8);
+}
+
+.file-preview-scroll-area::-webkit-scrollbar-corner {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.pdf-page {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.pdf-page .react-pdf__Page__canvas {
+  border-radius: 0.5rem;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.pdf-page .react-pdf__Page__textContent,
+.pdf-page .react-pdf__Page__annotations {
+  inset: 0;
+}
+
+.pdf-page .react-pdf__Page__annotations a {
+  color: #2563eb;
+}
+
+.pdf-scroll-area {
+  scrollbar-width: auto;
+  scrollbar-color: rgba(54, 71, 87, 0.62) rgba(15, 23, 42, 0.08);
+}
+
+.pdf-scroll-area::-webkit-scrollbar {
+  width: 10px;
+}
+
+.pdf-scroll-area::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.pdf-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(54, 71, 87, 0.62);
+  border-radius: 999px;
+}
+
+.pdf-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(33, 45, 59, 0.8);
+}
+
+.spreadsheet-scroll-area {
+  scrollbar-width: auto;
+  scrollbar-color: rgba(54, 71, 87, 0.62) rgba(15, 23, 42, 0.08);
+}
+
+.spreadsheet-scroll-area::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+.spreadsheet-scroll-area::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.spreadsheet-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(54, 71, 87, 0.62);
+  border-radius: 999px;
+  border: 2px solid rgba(15, 23, 42, 0.08);
+}
+
+.spreadsheet-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(33, 45, 59, 0.8);
+}
+
+.spreadsheet-scroll-area::-webkit-scrollbar-corner {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+@keyframes marble-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.marble-fade-in {
+  animation: marble-fade-in 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+@keyframes marble-stepped-spinner-spin {
+  to { transform: rotate(360deg); }
+}
+
+.marble-stepped-spinner,
+.animate-spin {
+  animation: marble-stepped-spinner-spin 1.5s steps(30, end) infinite;
+}
+
+@keyframes marble-tool-wiggle {
+  0%, 100% { transform: rotate(-45deg); }
+  50% { transform: rotate(45deg); }
+}
+
+.marble-tool-wiggle {
+  animation: marble-tool-wiggle 1.15s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation-delay: var(--marble-tool-wiggle-delay, 0ms);
+}
+
+/* Each half-swing has 12 steps: about 21 updates per second. */
+.talk-custom-widget-workshop .marble-tool-wiggle {
+  animation-timing-function: steps(12, end);
+}
+
+@keyframes marble-tool-completion-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.35, 1);
+  }
+
+  12% {
+    opacity: 1;
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.3, 1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+.marble-tool-completion-pulse {
+  fill: none;
+  stroke: #6faa5e;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  animation: marble-tool-completion-pulse 900ms linear forwards;
+}
+
+@keyframes marble-active-trace-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.marble-active-trace-row {
+  animation: marble-active-trace-breathe 2.3s ease-in-out infinite;
+  animation-delay: var(--marble-tool-wiggle-delay, 0ms);
+}
+
+/* Preserve the builder row's 2.3-second fade at 30 updates per second. */
+@keyframes marble-widget-trace-breathe {
+  0%, 100% { opacity: 1; }
+  1.449275%, 98.550725% { opacity: 0.999518; }
+  2.898551%, 97.101449% { opacity: 0.998046; }
+  4.347826%, 95.652174% { opacity: 0.995549; }
+  5.797101%, 94.202899% { opacity: 0.991997; }
+  7.246377%, 92.753623% { opacity: 0.987361; }
+  8.695652%, 91.304348% { opacity: 0.981622; }
+  10.144928%, 89.855072% { opacity: 0.974766; }
+  11.594203%, 88.405797% { opacity: 0.966795; }
+  13.043478%, 86.956522% { opacity: 0.957721; }
+  14.492754%, 85.507246% { opacity: 0.947576; }
+  15.942029%, 84.057971% { opacity: 0.936411; }
+  17.391304%, 82.608696% { opacity: 0.924298; }
+  18.84058%, 81.15942% { opacity: 0.911336; }
+  20.289855%, 79.710145% { opacity: 0.897645; }
+  21.73913%, 78.26087% { opacity: 0.883371; }
+  23.188406%, 76.811594% { opacity: 0.868678; }
+  24.637681%, 75.362319% { opacity: 0.853748; }
+  26.086957%, 73.913043% { opacity: 0.838769; }
+  27.536232%, 72.463768% { opacity: 0.823934; }
+  28.985507%, 71.014493% { opacity: 0.809429; }
+  30.434783%, 69.565217% { opacity: 0.795427; }
+  31.884058%, 68.115942% { opacity: 0.782084; }
+  33.333333%, 66.666667% { opacity: 0.769532; }
+  34.782609%, 65.217391% { opacity: 0.757883; }
+  36.231884%, 63.768116% { opacity: 0.74722; }
+  37.681159%, 62.318841% { opacity: 0.737606; }
+  39.130435%, 60.869565% { opacity: 0.72908; }
+  40.57971%, 59.42029% { opacity: 0.721666; }
+  42.028986%, 57.971014% { opacity: 0.71537; }
+  43.478261%, 56.521739% { opacity: 0.710184; }
+  44.927536%, 55.072464% { opacity: 0.706093; }
+  46.376812%, 53.623188% { opacity: 0.703072; }
+  47.826087%, 52.173913% { opacity: 0.701093; }
+  49.275362%, 50.724638% { opacity: 0.70012; }
+}
+
+.talk-custom-widget-workshop .marble-active-trace-row {
+  animation-name: marble-widget-trace-breathe;
+  animation-timing-function: step-end;
+}
+
+@keyframes marble-reasoning-pending-marker-pulse {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(0.82);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+.marble-reasoning-pending-marker {
+  animation: marble-reasoning-pending-marker-pulse 1.15s steps(48, end) infinite;
+}
+
+@keyframes marble-reasoning-pending-activity-bounce {
+  0%, 100% {
+    opacity: 0.28;
+    transform: translateY(3px);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+.marble-reasoning-pending-activity-dot {
+  animation: marble-reasoning-pending-activity-bounce 1.15s steps(48, end) infinite;
+}
+
+.marble-reasoning-pending-activity-dot:nth-child(1) {
+  animation-delay: 120ms;
+}
+
+.marble-reasoning-pending-activity-dot:nth-child(2) {
+  animation-delay: 240ms;
+}
+
+.marble-reasoning-pending-activity-dot:nth-child(3) {
+  animation-delay: 360ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marble-reasoning-pending-marker,
+  .marble-reasoning-pending-activity-dot,
+  .marble-active-trace-row,
+  .marble-tool-wiggle,
+  .marble-tool-completion-pulse {
+    animation: none;
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes marble-indeterminate {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.marble-progress-track {
+  overflow: hidden;
+  border-radius: 9999px;
+}
+
+.marble-progress-bar {
+  animation: marble-indeterminate 1.8s ease-in-out infinite;
+}
+
+@keyframes skeleton-breathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes talk-integration-connecting-dot-two {
+  0%, 32%, 100% { opacity: 0; }
+  33%, 99% { opacity: 1; }
+}
+
+@keyframes talk-integration-connecting-dot-three {
+  0%, 65%, 100% { opacity: 0; }
+  66%, 99% { opacity: 1; }
+}
+
+@keyframes talk-integration-connecting-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 transparent;
+  }
+
+  50% {
+    border-color: var(--talk-accent-border);
+    box-shadow: 0 0 18px color-mix(
+      in srgb,
+      var(--talk-accent-border) 22%,
+      transparent
+    );
+  }
+}
+
+.talk-integration-connecting-label {
+  color: var(--talk-widget-heading-text);
+}
+
+.talk-integration-connecting-dot-two {
+  animation: talk-integration-connecting-dot-two 1.35s steps(1, end) infinite;
+}
+
+.talk-integration-connecting-dot-three {
+  animation: talk-integration-connecting-dot-three 1.35s steps(1, end) infinite;
+}
+
+.talk-integration-connecting-card {
+  animation: talk-integration-connecting-pulse 2.2s ease-in-out infinite;
+}
+
+.talk-integration-open-setup-button {
+  color: var(--talk-widget-heading-text);
+  border-color: var(--talk-accent-border);
+  background: color-mix(
+    in srgb,
+    var(--talk-accent-button) 20%,
+    var(--talk-foreground-inner-background)
+  );
+}
+
+.talk-integration-open-setup-button:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--talk-accent-button) 28%,
+    var(--talk-foreground-inner-background)
+  );
+}
+
+.talk-integration-disconnect-button {
+  color: var(--talk-widget-heading-text);
+  border-color: var(--talk-foreground-inner-border);
+}
+
+.talk-integration-disconnect-button:hover:not(:disabled) {
+  color: color-mix(
+    in srgb,
+    #b95762 72%,
+    var(--talk-widget-heading-text)
+  );
+  border-color: color-mix(
+    in srgb,
+    #b95762 58%,
+    var(--talk-foreground-inner-border)
+  );
+  background: color-mix(
+    in srgb,
+    #b95762 11%,
+    var(--talk-foreground-inner-background)
+  );
+}
+
+@keyframes ambient-suggestion-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ambient-suggestion-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.ambient-suggestion-pill {
+  animation: ambient-suggestion-fade-in 180ms ease-out both;
+}
+
+.ambient-suggestion-pill-exiting {
+  animation: ambient-suggestion-fade-out 180ms ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-suggestion-pill,
+  .talk-integration-connecting-card,
+  .talk-integration-connecting-dot-two,
+  .talk-integration-connecting-dot-three {
+    animation: none;
+  }
+}
